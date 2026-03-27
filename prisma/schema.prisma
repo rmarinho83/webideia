@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id            Int      @id @default(autoincrement())
+  moloniId      Int      @unique
+  reference     String?  @db.VarChar(100)
+  name          String   @db.VarChar(500)
+  description   String?  @db.Text
+  stockQuantity Float    @default(0)
+  unit          String?  @db.VarChar(50)
+  category      String?  @db.VarChar(200)
+  imageUrl      String?  @db.VarChar(1000)
+  lastSyncedAt  DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  serialNumbers SerialNumber[]
+
+  @@index([name])
+  @@index([reference])
+  @@map("products")
+}
+
+model SerialNumber {
+  id         Int          @id @default(autoincrement())
+  serial     String       @db.VarChar(255)
+  productId  Int
+  product    Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  notes      String?      @db.Text
+  assignedTo String?      @db.VarChar(255)
+  status     SerialStatus @default(AVAILABLE)
+  createdBy  String?      @db.VarChar(255)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@unique([serial, productId])
+  @@index([productId])
+  @@index([serial])
+  @@map("serial_numbers")
+}
+
+enum SerialStatus {
+  AVAILABLE
+  ASSIGNED
+  RETIRED
+}
+
+model SyncLog {
+  id               Int        @id @default(autoincrement())
+  startedAt        DateTime   @default(now())
+  finishedAt       DateTime?
+  status           SyncStatus @default(RUNNING)
+  productsFound    Int?
+  productsUpserted Int?
+  errorMessage     String?    @db.Text
+  triggeredBy      String?    @db.VarChar(255)
+
+  @@map("sync_logs")
+}
+
+enum SyncStatus {
+  RUNNING
+  SUCCESS
+  FAILED
+}
