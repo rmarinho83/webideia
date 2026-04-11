@@ -6,13 +6,13 @@ import { STATUS_LABELS, type ComplaintStatus } from '@/types';
 
 const initialState: ActionResult = { success: false, errors: {} };
 
-interface UpdateStatusFormProps {
+interface Props {
   complaintId: string;
   currentStatus: ComplaintStatus;
   currentNotes: string | null;
 }
 
-export function UpdateStatusForm({ complaintId, currentStatus, currentNotes }: UpdateStatusFormProps) {
+export function UpdateStatusForm({ complaintId, currentStatus, currentNotes }: Props) {
   const [state, formAction, isPending] = useActionState(updateStatus, initialState);
 
   const errors = !state.success && typeof state.errors === 'object' && !Array.isArray(state.errors)
@@ -37,11 +37,8 @@ export function UpdateStatusForm({ complaintId, currentStatus, currentNotes }: U
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">Estado</label>
-        <select
-          name="status"
-          defaultValue={currentStatus}
-          className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
+        <select name="status" defaultValue={currentStatus}
+          className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
           {(Object.entries(STATUS_LABELS) as [ComplaintStatus, string][]).map(([k, v]) => (
             <option key={k} value={k}>{v}</option>
           ))}
@@ -51,25 +48,17 @@ export function UpdateStatusForm({ complaintId, currentStatus, currentNotes }: U
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          Notas / Resposta ao Denunciante{' '}
-          <span className="text-gray-400 font-normal">(visível ao denunciante)</span>
+          Resposta / Notas <span className="text-gray-400 font-normal text-xs">(visível ao denunciante)</span>
         </label>
-        <textarea
-          name="adminNotes"
-          rows={5}
-          maxLength={2000}
+        <textarea name="adminNotes" rows={5} maxLength={2000}
           defaultValue={currentNotes ?? ''}
-          placeholder="Adicione notas internas ou uma resposta para o denunciante..."
-          className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-        />
+          placeholder="Adicione uma resposta ou notas internas..."
+          className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" />
         {errors.adminNotes && <p className="mt-1 text-xs text-red-600">{errors.adminNotes[0]}</p>}
       </div>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="w-full bg-blue-600 text-white font-semibold py-2.5 px-4 rounded-lg hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 text-sm"
-      >
+      <button type="submit" disabled={isPending}
+        className="w-full bg-blue-600 text-white font-semibold py-2.5 px-4 rounded-lg hover:bg-blue-700 disabled:opacity-60 transition-colors flex items-center justify-center gap-2 text-sm">
         {isPending ? (
           <>
             <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
@@ -78,9 +67,7 @@ export function UpdateStatusForm({ complaintId, currentStatus, currentNotes }: U
             </svg>
             A guardar...
           </>
-        ) : (
-          'Guardar Alterações'
-        )}
+        ) : 'Guardar Alterações'}
       </button>
     </form>
   );

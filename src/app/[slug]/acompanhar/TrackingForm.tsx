@@ -1,25 +1,27 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
 import { trackComplaint, type ActionResult } from '@/lib/actions';
 
 const initialState: ActionResult<{ trackingCode: string }> = { success: false, errors: {} };
 
-interface TrackingFormProps {
+interface Props {
+  companyId: string;
+  companySlug: string;
   defaultCode?: string;
+  primaryColor: string;
 }
 
-export function TrackingForm({ defaultCode }: TrackingFormProps) {
+export function TrackingForm({ companyId, companySlug, defaultCode, primaryColor }: Props) {
   const [state, formAction, isPending] = useActionState(trackComplaint, initialState);
   const router = useRouter();
 
   useEffect(() => {
     if (state.success && state.data) {
-      router.push(`/acompanhar/${state.data.trackingCode}`);
+      router.push(`/${companySlug}/acompanhar/${state.data.trackingCode}`);
     }
-  }, [state, router]);
+  }, [state, router, companySlug]);
 
   const errors = !state.success && typeof state.errors === 'object' && !Array.isArray(state.errors)
     ? state.errors as Record<string, string[]>
@@ -28,6 +30,8 @@ export function TrackingForm({ defaultCode }: TrackingFormProps) {
 
   return (
     <form action={formAction} className="space-y-4">
+      <input type="hidden" name="companyId" value={companyId} />
+
       {globalError && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-red-700 text-sm">
           {globalError}
@@ -38,25 +42,17 @@ export function TrackingForm({ defaultCode }: TrackingFormProps) {
         <label className="block text-sm font-medium text-gray-700 mb-1">
           Código de Acompanhamento
         </label>
-        <input
-          type="text"
-          name="trackingCode"
-          defaultValue={defaultCode}
-          placeholder="XXXX-XXXX-XXXX"
-          maxLength={14}
-          className="w-full border border-gray-300 rounded-lg px-4 py-3 text-lg font-mono text-center tracking-widest uppercase focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          style={{ letterSpacing: '0.15em' }}
-        />
+        <input type="text" name="trackingCode" defaultValue={defaultCode}
+          placeholder="XXXX-XXXX-XXXX" maxLength={14}
+          className="w-full border border-gray-300 rounded-lg px-4 py-3 text-xl font-mono text-center tracking-[0.2em] uppercase focus:outline-none focus:ring-2 focus:border-transparent" />
         {errors.trackingCode && (
           <p className="mt-1 text-xs text-red-600">{errors.trackingCode[0]}</p>
         )}
       </div>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="w-full bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
-      >
+      <button type="submit" disabled={isPending}
+        className="w-full text-white font-semibold py-3 px-6 rounded-lg disabled:opacity-60 transition-opacity hover:opacity-90 flex items-center justify-center gap-2"
+        style={{ backgroundColor: primaryColor }}>
         {isPending ? (
           <>
             <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
@@ -65,9 +61,7 @@ export function TrackingForm({ defaultCode }: TrackingFormProps) {
             </svg>
             A pesquisar...
           </>
-        ) : (
-          'Acompanhar Denúncia'
-        )}
+        ) : 'Acompanhar Denúncia'}
       </button>
     </form>
   );
