@@ -1,0 +1,39 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: complaints_root
+      MYSQL_DATABASE: complaints_db
+      MYSQL_USER: complaints_user
+      MYSQL_PASSWORD: complaints_pass
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pcomplain_root"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "81:3000"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: complaints_user
+      DB_PASSWORD: complaints_pass
+      DB_NAME: complaints_db
+      # Super admin password hash (default: admin123)
+      # Generate: node -e "require('bcryptjs').hash('yourpassword',12).then(console.log)"
+      ADMIN_PASSWORD_HASH: $$2a$$12$$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQyCBMq/2hphTgBYXFGAqQXiy
+      SESSION_SECRET: change-this-to-a-random-32-character-string!!
+      NODE_ENV: production
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
