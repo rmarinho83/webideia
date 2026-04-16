@@ -1,0 +1,11 @@
+.git
+.gitignore
+.env.local
+node_modules
+.next
+data
+*.db
+Dockerfile
+docker-compose.yml
+README.md
+syshardening.sh
